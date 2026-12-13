@@ -1,98 +1,115 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Command, ArrowUpRight, Menu, X } from "lucide-react";
 import styles from "./HeaderNav.module.css";
 
-export default function HeaderNav() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+interface HeaderNavProps {
+  onOpenCommandPalette: () => void;
+}
+
+const NAV_LINKS = [
+  { label: "Lab", href: "#lab" },
+  { label: "Systems", href: "#projects" },
+  { label: "Stack", href: "#stack" },
+  { label: "Shell", href: "#terminal" },
+  { label: "Contact", href: "#contact" },
+];
+
+export default function HeaderNav({ onOpenCommandPalette }: HeaderNavProps) {
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(docHeight > 0 ? Math.min(1, y / docHeight) : 0);
     };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen((prev) => !prev);
-  };
-
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href.startsWith("#")) {
-      e.preventDefault();
-      const targetId = href.replace("#", "");
-      const elem = document.getElementById(targetId);
-      if (elem) {
-        elem.scrollIntoView({ behavior: "smooth" });
-        window.history.pushState(null, "", href);
-      }
-      setIsMobileMenuOpen(false);
-    }
-  };
-
-  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if (window.location.hash) {
-      window.history.pushState(null, "", window.location.pathname);
-    }
-  };
-
-  const navLinks = [
-    { name: "CLI", href: "#terminal" },
-    { name: "Projects", href: "#projects" },
-    { name: "Stack", href: "#stack" },
-    { name: "Contact", href: "#contact" },
-  ];
-
   return (
-    <header className={`${styles.header} ${isScrolled ? styles.scrolled : ""}`}>
-      <div className={styles.container}>
-        <a href="#" onClick={handleLogoClick} className={styles.logoContainer}>
-          <div className={styles.logoMark}>AS</div>
-          <span className={styles.logoText}>Ansh Surana</span>
+    <header className={`${styles.header} ${scrolled ? styles.scrolled : ""}`}>
+      <div
+        className={styles.progressBar}
+        style={{ transform: `scaleX(${scrollProgress})` }}
+      />
+      <div className={styles.inner}>
+        <a href="#top" className={styles.brand}>
+          <span className={styles.brandDot} />
+          <span className={styles.brandName}>ANSH.SURANA</span>
+          <span className={styles.brandTag}>SYS/26</span>
         </a>
 
-        <nav className={styles.desktopNav}>
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              onClick={(e) => handleNavClick(e, link.href)}
-              className={styles.link}
-            >
-              {link.name}
+        <nav className={styles.nav} aria-label="Primary">
+          {NAV_LINKS.map((item) => (
+            <a key={item.href} href={item.href} className={styles.navLink}>
+              {item.label}
             </a>
           ))}
         </nav>
 
-        <button 
-          className={styles.hamburger} 
-          onClick={toggleMobileMenu}
-          aria-label="Toggle menu"
-        >
-          <span className={`${styles.hamburgerLine} ${isMobileMenuOpen ? styles.hamburgerLineOpen1 : ""}`} />
-          <span className={`${styles.hamburgerLine} ${isMobileMenuOpen ? styles.hamburgerLineOpen2 : ""}`} />
-          <span className={`${styles.hamburgerLine} ${isMobileMenuOpen ? styles.hamburgerLineOpen3 : ""}`} />
-        </button>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            className={styles.cmdBtn}
+            title="Open Command Palette (Ctrl+K)"
+          >
+            <Command size={13} />
+            <span>Jump</span>
+            <kbd className={styles.kbd}>⌘K</kbd>
+          </button>
+
+          <a
+            href="https://github.com/Anshsurana123"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.ghBtn}
+          >
+            GitHub
+            <ArrowUpRight size={14} />
+          </a>
+
+          <button
+            type="button"
+            className={styles.mobileToggle}
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle Navigation"
+          >
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
       </div>
 
-      {isMobileMenuOpen && (
-        <div className={styles.mobileNav}>
-          {navLinks.map((link) => (
-            <a 
-              key={link.name} 
-              href={link.href} 
+      {mobileOpen && (
+        <div className={styles.mobileMenu}>
+          {NAV_LINKS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
               className={styles.mobileLink}
-              onClick={(e) => handleNavClick(e, link.href)}
+              onClick={() => setMobileOpen(false)}
             >
-              {link.name}
+              {item.label}
             </a>
           ))}
+          <button
+            type="button"
+            className={styles.mobileCmd}
+            onClick={() => {
+              setMobileOpen(false);
+              onOpenCommandPalette();
+            }}
+          >
+            <Command size={14} /> Open Command Palette
+          </button>
         </div>
       )}
     </header>

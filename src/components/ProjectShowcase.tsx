@@ -1,209 +1,411 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
+import { ArrowUpRight, Search, ExternalLink, Sparkles } from "lucide-react";
+import GitHubMark from "./GitHubMark";
+import { PROJECTS, ProjectCategory, ProjectData } from "@/data/projects";
 import styles from "./ProjectShowcase.module.css";
-import ProjectModal, { ProjectData } from "./ProjectModal";
 
-const projects: ProjectData[] = [
-  {
-    id: "vector-db",
-    title: "Vector DB From Scratch",
-    category: "systems",
-    shortDesc: "Production-grade, embedded & RESTful vector database implemented from first principles in Rust.",
-    fullDesc: "Built for ultra-low latency ANN search in Rust. Features HNSW graph indexing (Malkov & Yashunin 2018), 8x Product Quantization (PQ) compression, append-only Write-Ahead Log (WAL) with sub-2s crash recovery, and thread-safe concurrent mutations.",
-    tech: ["Rust", "HNSW Graph", "SIMD", "WAL Recovery", "Product Quantization", "Axum REST"],
-    githubUrl: "https://github.com/Anshsurana123/vector-db-from-scratch",
-    featured: true,
-    specDetails: {
-      architecture: "Multi-crate Rust cargo workspace (vectordb-core, vectordb-server, vectordb-bench) using fine-grained parking_lot::RwLock for lock-free read searches during active background insertions.",
-      highlights: [
-        "HNSW Graph Indexing with Algorithm 4 Heuristic Diversity Selection & zero-allocation visited markers",
-        "Append-Only Write-Ahead Log (WAL) with crc32fast checksums & sub-2s recovery for 100k vectors",
-        "Product Quantization (PQ) 8x RAM compression (512B to 64B) with Asymmetric Distance Computation (ADC)",
-        "In-Graph Pre-filtering & Hybrid Query Planner (BruteForceScan, FilteredScan, HnswFiltered)"
-      ],
-      metrics: "8x RAM compression & sub-2s crash recovery for 100,000 vectors"
-    }
-  },
-  {
-    id: "jagrut",
-    title: "Jago (Jagrut)",
-    category: "ai",
-    shortDesc: "Production-grade AI voice assistant for Android with on-device ONNX wake word & closed-loop GUI automation.",
-    fullDesc: "Voice-controlled Android assistant natively parsing Hindi, English, and Hinglish. Features an on-device 3-stage ONNX wake word pipeline ('Jaagrut'), 1ms fuzzy command matcher, Gemini intent compiler, accessibility GUI automation, and hybrid STT/TTS routing.",
-    tech: ["Kotlin", "Android", "ONNX Runtime", "Hinglish NLU", "Accessibility API", "Sarvam AI"],
-    githubUrl: "https://github.com/Anshsurana123/jagrut",
-    featured: true,
-    specDetails: {
-      architecture: "Persistent Android Foreground Service running a 3-stage ONNX Runtime audio pipeline (melspectrogram, embedding, jaag_ruut LSTM) connected to a hierarchical speech translation & accessibility macro engine.",
-      highlights: [
-        "On-device ONNX keyword spotter ('Jaagrut') with zero cloud calls for 100% offline privacy",
-        "Hierarchical NLU with ~1ms Hinglish fuzzy command matching & Levenshtein distance correction",
-        "Accessibility-powered closed-loop UI automation with dynamic element resolvers",
-        "Hybrid STT/TTS fallback routing across Sarvam AI (sarvam-30b), Vosk offline, and Gemini 3.5 Flash"
-      ],
-      metrics: "~1ms local command execution latency & 100% on-device wake privacy"
-    }
-  },
-  {
-    id: "chronoguard",
-    title: "ChronoGuard AI",
-    category: "vision",
-    shortDesc: "Real-time distributed surveillance system leveraging Meta's Segment Anything 3 (SAM 3).",
-    fullDesc: "Edge-to-cloud video surveillance platform. Uses Meta's SAM 3 memory-based video predictor for click-to-track precision object monitoring, dynamic polygon geofencing, temporal state backtracking, and sub-100ms WebSocket streaming.",
-    tech: ["Python", "SAM 3", "FastAPI", "Next.js 14", "WebSockets", "PyTorch"],
-    githubUrl: "https://github.com/Anshsurana123/ChronoGuard",
-    featured: true,
-    specDetails: {
-      architecture: "Local FastAPI edge stream engine running local zero-trust privacy filters, proxying video frames to remote Colab GPU inference nodes running SAM 3.",
-      highlights: [
-        "Click-any-object precision tracking powered by Meta's SAM 3 memory predictor model",
-        "Dynamic polygon geofencing with real-time zone intrusion alerts",
-        "Temporal persistence & backtracking logic when objects are obscured or lost",
-        "Sub-100ms WebSocket video telemetry & Next.js dashboard streaming"
-      ],
-      metrics: "Sub-100ms WebSocket video streaming & live tracking telemetry"
-    }
-  },
-  {
-    id: "bitfrost",
-    title: "Bifröst (Bitfrost)",
-    category: "fullstack",
-    shortDesc: "Enterprise B2B AI Gateway & Sovereign Proxy with dual-layer pgvector semantic caching.",
-    fullDesc: "Zero-trust reverse proxy sitting transparently between client applications and upstream LLMs (Gemini). Features multi-tenant virtual key vaults, HMAC-SHA256 cryptographic device signing, prompt injection quarantine, and dual-layer semantic caching that cuts token costs by up to 99%.",
-    tech: ["Go", "Next.js", "Supabase", "PostgreSQL", "pgvector", "WebSockets"],
-    githubUrl: "https://github.com/Anshsurana123/Bitfrost",
-    featured: true,
-    specDetails: {
-      architecture: "High-performance Go reverse proxy backed by Supabase PostgreSQL pgvector, local in-memory hot cache, and a real-time WebSocket admin telemetry panel.",
-      highlights: [
-        "Multi-Tenant Key Vault with virtual keys (bf-vk-...) & hot provider key rotation",
-        "Zero-Trust HMAC-SHA256 device fingerprinting & 60s anti-replay window protection",
-        "Dual-Layer L1 Exact Hash & L2 Semantic Cosine Cache (threshold >= 0.88)",
-        "Synchronous Ollama Cloud threat auditor quarantining adversarial prompt injection attacks"
-      ],
-      metrics: "Cuts upstream LLM API token costs by up to 99%"
-    }
-  },
-  {
-    id: "job-recruitment",
-    title: "Talent Radar (Job Recruitment AI)",
-    category: "ai",
-    shortDesc: "Four-stage candidate discovery & ranking pipeline evaluating 100k profiles with hybrid BM25F + BGE search.",
-    fullDesc: "Production-grade talent evaluation system designed to identify top matches across 100,000 candidate profiles. Combines BM25F keyword scoring, BAAI BGE-small semantic embeddings, composite trajectory scoring, and Cross-Encoder MiniLM re-ranking.",
-    tech: ["Python", "FastAPI", "BM25F", "BGE Embeddings", "MiniLM", "Docker"],
-    githubUrl: "https://github.com/Anshsurana123/job-recruitment",
-    featured: true,
-    specDetails: {
-      architecture: "4-stage pipeline: (1) Hybrid BM25F + BGE retrieval, (2) Composite trajectory scoring & honeypot filtering, (3) Cross-Encoder MiniLM re-ranking, (4) Deterministic reasoning generation.",
-      highlights: [
-        "Global Lexical (BM25F) & Semantic (BAAI/bge-small-en-v1.5) Hybrid Min-Max Fusion (0.60/0.40)",
-        "Composite trajectory scoring evaluating target experience (5-9 yrs), prestige, and job-hopping penalties",
-        "Stage 3 Cross-Encoder MiniLM deep re-ranking over candidate top-tier lists",
-        "Automated tie-breaking & dynamic submission reasoning generation"
-      ],
-      metrics: "Evaluates 100,000 candidate profiles across 4 deep AI stages"
-    }
-  },
-  {
-    id: "sentinel-engine",
-    title: "Sentinel Engine",
-    category: "systems",
-    shortDesc: "Student intelligence aggregator and academic lineage translation engine.",
-    fullDesc: "Translates high-level physics formulas into calculus fundamentals using Rosetta Engine algorithms, verifying student research claims via dynamic SVG evidence graphs.",
-    tech: ["TypeScript", "Next.js", "AI Orchestration", "SVG"],
-    githubUrl: "https://github.com/Anshsurana123/sentinel",
-    specDetails: {
-      architecture: "Direct Acyclic Graph (DAG) parser transforming symbolic math trees into interactive visual proof nodes.",
-      highlights: [
-        "Rosetta Engine formula-to-calculus translator",
-        "Interactive SVG academic proof visualizer",
-        "Sub-second claim verification pipeline"
-      ]
-    }
-  }
+interface ProjectShowcaseProps {
+  onSelectProject: (project: ProjectData) => void;
+}
+
+const FILTER_TABS: { id: "all" | ProjectCategory; label: string }[] = [
+  { id: "all", label: "All Systems" },
+  { id: "research", label: "Compression & Science" },
+  { id: "systems", label: "Engines & DBs" },
+  { id: "security", label: "Security & Web3" },
+  { id: "ai", label: "AI, Voice & IR" },
+  { id: "fullstack", label: "Real-Time & Web" },
 ];
 
-const categoryMap: Record<string, string> = {
-  "All": "all",
-  "Systems": "systems",
-  "AI": "ai",
-  "Vision": "vision",
-  "Full Stack": "fullstack",
-};
+function FlagshipVisual({ project }: { project: ProjectData }) {
+  if (project.visualType === "kolmogorov") {
+    const bars = [
+      { label: "zstd -19", bytes: "13,117 B", pct: 100, color: "rgba(255,255,255,0.22)" },
+      { label: "Gemini EXP-004e", bytes: "2,088 B", pct: 24, color: "rgba(56,189,248,0.55)" },
+      { label: "L2 Lift + DSP", bytes: "1,632 B", pct: 18, color: "rgba(56,189,248,0.85)" },
+      { label: "Kol v0.3 ($0 SyGuS)", bytes: "471 B", pct: 6, color: "#E2FF3B" },
+    ];
+    return (
+      <div className={styles.visBox}>
+        <div className={styles.visCaption}>
+          <span>BENCHMARK // t2_bitwise_xor_glitches (40 KB)</span>
+          <span style={{ color: "#E2FF3B" }}>27.85× vs zstd-19</span>
+        </div>
+        <div className={styles.barChart}>
+          {bars.map((b) => (
+            <div key={b.label} className={styles.barRow}>
+              <span className={styles.barLabel}>{b.label}</span>
+              <div className={styles.barTrack}>
+                <div
+                  className={styles.barFill}
+                  style={{ width: `${b.pct}%`, background: b.color }}
+                />
+              </div>
+              <span className={`${styles.barVal} mono-num`}>{b.bytes}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
-const categories = ["All", "Systems", "AI", "Vision", "Full Stack"];
+  if (project.visualType === "vectordb") {
+    return (
+      <div className={styles.visBox}>
+        <div className={styles.visCaption}>
+          <span>RECALL@10 vs efSearch // RUST vs FAISS</span>
+          <span style={{ color: "#38BDF8" }}>0.954 R@10 · 0.442 ms</span>
+        </div>
+        <svg viewBox="0 0 260 88" className={styles.curveSvg}>
+          <line x1="16" y1="74" x2="246" y2="74" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+          <line x1="16" y1="12" x2="16" y2="74" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+          {/* FAISS baseline */}
+          <polyline
+            fill="none"
+            stroke="rgba(255,255,255,0.34)"
+            strokeWidth="1.5"
+            strokeDasharray="3 3"
+            points="24,62 82,38 140,26 196,17 240,14"
+          />
+          {/* Rust HNSW */}
+          <polyline
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="2.2"
+            points="24,59 82,34 140,22 196,16 240,14.5"
+          />
+          {[
+            [24, 59, "10"],
+            [82, 34, "50"],
+            [140, 22, "100"],
+            [196, 16, "200"],
+            [240, 14.5, "300"],
+          ].map(([cx, cy, label]) => (
+            <g key={String(label)}>
+              <circle cx={Number(cx)} cy={Number(cy)} r="3.2" fill="#E2FF3B" />
+              <text
+                x={Number(cx)}
+                y="84"
+                textAnchor="middle"
+                fontSize="8"
+                fill="#7A8499"
+                fontFamily="JetBrains Mono, monospace"
+              >
+                ef={label}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    );
+  }
 
-export default function ProjectShowcase() {
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [selectedProject, setSelectedProject] = useState<ProjectData | null>(null);
-
-  const filteredProjects =
-    activeCategory === "All"
-      ? projects
-      : projects.filter((p) => p.category === categoryMap[activeCategory]);
+  if (project.visualType === "bifrost") {
+    const stages = [
+      { k: "AUTH", v: "HMAC-v2" },
+      { k: "REPLAY", v: "±60s SetNX" },
+      { k: "CACHE", v: "Cos ≥0.88" },
+      { k: "BREAKER", v: "3-State" },
+    ];
+    return (
+      <div className={styles.visBox}>
+        <div className={styles.visCaption}>
+          <span>FAIL-CLOSED GATEWAY PIPELINE</span>
+          <span style={{ color: "#22D3EE" }}>GO 1.26 · LIVE</span>
+        </div>
+        <div className={styles.stageRibbon}>
+          {stages.map((s) => (
+            <div key={s.k} className={styles.ribbonNode}>
+              <span>{s.k}</span>
+              <strong>{s.v}</strong>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <section className="section" id="projects">
-      <div className={styles.header}>
-        <span className="section-label">// projects</span>
-        <h2 className="section-title">What I&apos;ve built</h2>
+    <div className={styles.visBox}>
+      <div className={styles.visCaption}>
+        <span>TIGERGRAPH PRE-SIGN CONTAGION GUARD</span>
+        <span style={{ color: "#10B981" }}>&lt;50ms · 1–5 HOPS</span>
+      </div>
+      <div className={styles.veinRibbon}>
+        <span className={styles.vNodeOk}>Payer 0x99B1</span>
+        <span className={styles.vArrow}>→</span>
+        <span className={styles.vNodeWarn}>Mule H1</span>
+        <span className={styles.vArrow}>→</span>
+        <span className={styles.vNodeBlock}>Drainer H2 [LOCKED]</span>
+      </div>
+    </div>
+  );
+}
+
+export default function ProjectShowcase({
+  onSelectProject,
+}: ProjectShowcaseProps) {
+  const [activeFilter, setActiveFilter] = useState<"all" | ProjectCategory>("all");
+  const [query, setQuery] = useState("");
+
+  const featuredProjects = useMemo(
+    () => PROJECTS.filter((p) => p.featured),
+    []
+  );
+
+  const filteredProjects = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return PROJECTS.filter((p) => {
+      const catMatch = activeFilter === "all" || p.category === activeFilter;
+      if (!catMatch) return false;
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.subtitle.toLowerCase().includes(q) ||
+        p.shortDesc.toLowerCase().includes(q) ||
+        p.primaryLang.toLowerCase().includes(q) ||
+        p.tech.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [activeFilter, query]);
+
+  const handleCardMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
+
+  return (
+    <section id="projects" className="section">
+      <div className="section-header">
+        <span className="section-eyebrow">Selected Engineering Work</span>
+        <h2 className="section-title">11 shipped systems, zero toy clones.</h2>
         <p className="section-subtitle">
-          Production systems, from vector databases to voice AI.
+          Every repository pulled straight from{" "}
+          <code>github.com/Anshsurana123</code> — backed by real benchmarks,
+          fuzz harnesses, test suites, and production deployments.
         </p>
       </div>
 
-      <div className={styles.filters}>
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            className={`${styles.filterBtn} ${
-              activeCategory === cat ? styles.filterBtnActive : ""
-            }`}
-            onClick={() => setActiveCategory(cat)}
+      {/* TIER 1: FLAGSHIP BENTO SPOTLIGHT */}
+      <div className={styles.tierLabel}>
+        <Sparkles size={13} />
+        <span>FLAGSHIP SYSTEMS // DEEP BENCHMARK SPOTLIGHT</span>
+      </div>
+
+      <div className={styles.bentoGrid}>
+        {featuredProjects.map((project, idx) => (
+          <motion.article
+            key={project.id}
+            className={styles.bentoCard}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.45, delay: idx * 0.06 }}
+            onMouseMove={handleCardMove}
+            onClick={() => onSelectProject(project)}
           >
-            {cat}
-          </button>
+            <div className={styles.cardTopMeta}>
+              <div className={styles.langPill}>
+                <span
+                  className={styles.langDot}
+                  style={{ background: project.langColor }}
+                />
+                <span>{project.primaryLang}</span>
+              </div>
+
+              <div className={styles.topRightBadges}>
+                {project.badge && (
+                  <span className={styles.badge}>{project.badge}</span>
+                )}
+                <span className={`${styles.indexNum} mono-num`}>
+                  0{idx + 1}
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.bentoHead}>
+              <h3 className={styles.bentoTitle}>{project.title}</h3>
+              <p className={styles.bentoSubtitle}>{project.subtitle}</p>
+            </div>
+
+            <p className={styles.bentoDesc}>{project.shortDesc}</p>
+
+            {/* Custom Data Visualization */}
+            <FlagshipVisual project={project} />
+
+            {/* 3 Verified Metrics */}
+            <div className={styles.bentoMetrics}>
+              {project.metrics.map((m) => (
+                <div key={m.label} className={styles.bentoMetricItem}>
+                  <span className={`${styles.bentoMetricVal} mono-num`}>
+                    {m.value}
+                  </span>
+                  <span className={styles.bentoMetricLabel}>{m.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.cardFooter}>
+              <div className={styles.techTags}>
+                {project.tech.slice(0, 4).map((t) => (
+                  <span key={t} className={styles.techTag}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+
+              <div className={styles.cardActions}>
+                {project.demoUrl && (
+                  <a
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.liveLink}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    Live <ExternalLink size={12} />
+                  </a>
+                )}
+                <span className={styles.inspectLink}>
+                  Dossier <ArrowUpRight size={14} />
+                </span>
+              </div>
+            </div>
+          </motion.article>
         ))}
       </div>
 
-      <div className={styles.grid}>
+      {/* TIER 2: FULL REPOSITORY ARCHIVE WITH FILTER + SEARCH */}
+      <div className={styles.archiveHeader}>
+        <div className={styles.tierLabel} style={{ marginBottom: 0 }}>
+          <span>COMPLETE REPOSITORY INDEX // {filteredProjects.length} OF {PROJECTS.length}</span>
+        </div>
+
+        <div className={styles.searchWrap}>
+          <Search size={14} className={styles.searchIcon} />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter by Rust, FAISS, ONNX, NASA, CRDT..."
+            className={styles.searchInput}
+            aria-label="Filter projects"
+          />
+        </div>
+      </div>
+
+      <div className={styles.filterBar}>
+        {FILTER_TABS.map((tab) => {
+          const count =
+            tab.id === "all"
+              ? PROJECTS.length
+              : PROJECTS.filter((p) => p.category === tab.id).length;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveFilter(tab.id)}
+              className={`${styles.filterBtn} ${
+                activeFilter === tab.id ? styles.filterActive : ""
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span className={`${styles.filterCount} mono-num`}>{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className={styles.archiveGrid}>
         {filteredProjects.map((project, idx) => (
-          <motion.div
+          <motion.article
             key={project.id}
-            initial={{ opacity: 0, y: 10 }}
+            layout
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: idx * 0.05 }}
-            className={styles.card}
-            onClick={() => setSelectedProject(project)}
+            transition={{ duration: 0.3, delay: (idx % 3) * 0.04 }}
+            className={styles.archiveCard}
+            onMouseMove={handleCardMove}
+            onClick={() => onSelectProject(project)}
           >
-            <div className={styles.cardTop}>
-              <span className={styles.cardNumber}>
-                {String(idx + 1).padStart(2, "0")}
+            <div className={styles.archiveTop}>
+              <div className={styles.langPill}>
+                <span
+                  className={styles.langDot}
+                  style={{ background: project.langColor }}
+                />
+                <span>{project.primaryLang}</span>
+              </div>
+              <div className={styles.archiveLinks}>
+                {project.demoUrl && (
+                  <a
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.liveDotBadge}
+                    onClick={(e) => e.stopPropagation()}
+                    title="Open Live Site"
+                  >
+                    <span className={styles.greenDot} />
+                    LIVE
+                  </a>
+                )}
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.iconLink}
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={`View ${project.title} on GitHub`}
+                >
+                  <GitHubMark size={14} />
+                </a>
+              </div>
+            </div>
+
+            <h3 className={styles.archiveTitle}>{project.title}</h3>
+            <p className={styles.archiveTagline}>{project.tagline}</p>
+
+            {/* Primary Hero Metric Highlight */}
+            <div className={styles.archiveMetricBar}>
+              {project.metrics.slice(0, 2).map((m) => (
+                <div key={m.label} className={styles.archiveMetric}>
+                  <strong className="mono-num">{m.value}</strong>
+                  <span>{m.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.archiveBottom}>
+              <span className={styles.archiveStack}>
+                {project.tech.slice(0, 3).join(" · ")}
               </span>
-              <span className={styles.cardCategory}>
-                {project.category.toUpperCase()}
+              <span className={styles.archiveArrow}>
+                <ArrowUpRight size={15} />
               </span>
             </div>
-            <h3 className={styles.cardTitle}>{project.title}</h3>
-            <p className={styles.cardDesc}>{project.shortDesc}</p>
-            <div className={styles.cardBottom}>
-              <span className={styles.techStack}>
-                {project.tech.join(" · ")}
-              </span>
-              <span className={styles.arrow}>&rarr;</span>
-            </div>
-          </motion.div>
+          </motion.article>
         ))}
       </div>
 
-      {selectedProject && (
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
+      {filteredProjects.length === 0 && (
+        <div className={styles.emptyState}>
+          No repositories match &quot;{query}&quot;.{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setActiveFilter("all");
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
       )}
     </section>
   );

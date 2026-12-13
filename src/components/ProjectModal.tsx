@@ -1,42 +1,11 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import { X, ExternalLink, Layers, CheckCircle2, Cpu } from "lucide-react";
+import GitHubMark from "./GitHubMark";
+import { ProjectData } from "@/data/projects";
 import styles from "./ProjectModal.module.css";
-
-const GithubIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.02c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A4.8 4.8 0 0 0 9 18v4"></path>
-  </svg>
-);
-
-export interface ProjectData {
-  id: string;
-  title: string;
-  category: string;
-  shortDesc: string;
-  fullDesc: string;
-  tech: string[];
-  githubUrl: string;
-  demoUrl?: string;
-  featured?: boolean;
-  specDetails?: {
-    architecture?: string;
-    highlights?: string[];
-    metrics?: string;
-  };
-}
 
 interface ProjectModalProps {
   project: ProjectData | null;
@@ -45,19 +14,15 @@ interface ProjectModalProps {
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
   useEffect(() => {
-    if (project) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = project ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
@@ -72,73 +37,148 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
+            transition={{ duration: 0.22 }}
             onClick={onClose}
           />
-          <motion.div
+
+          <motion.aside
             className={styles.drawer}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${project.title} Engineering Dossier`}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
-            <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
-              <X size={24} />
-            </button>
+            <div className={styles.topBar}>
+              <div className={styles.topMeta}>
+                <span
+                  className={styles.langDot}
+                  style={{ background: project.langColor }}
+                />
+                <span>ENGINEERING DOSSIER // {project.categoryLabel.toUpperCase()}</span>
+              </div>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={onClose}
+                aria-label="Close dossier"
+              >
+                <X size={18} />
+              </button>
+            </div>
 
-            <div className={styles.content}>
-              <div className={styles.category}>{project.category}</div>
-              <h2 className={styles.title}>{project.title}</h2>
-              
-              <p className={styles.fullDesc}>{project.fullDesc}</p>
+            <div className={styles.body}>
+              <div className={styles.headerBlock}>
+                <div className={styles.badges}>
+                  <span className={styles.primaryLang}>{project.primaryLang}</span>
+                  {project.badge && (
+                    <span className={styles.accentBadge}>{project.badge}</span>
+                  )}
+                  {project.commits && (
+                    <span className={`${styles.commitBadge} mono-num`}>
+                      {project.commits} COMMITS
+                    </span>
+                  )}
+                </div>
 
-              {project.specDetails?.architecture && (
-                <div className={styles.section}>
-                  <div className={styles.sectionLabel}>Architecture</div>
-                  <div className={styles.architectureBox}>
-                    {project.specDetails.architecture}
+                <h2 className={styles.title}>{project.title}</h2>
+                <p className={styles.subtitle}>{project.subtitle}</p>
+              </div>
+
+              {/* Verified Benchmarks */}
+              <div className={styles.metricsGrid}>
+                {project.metrics.map((m) => (
+                  <div key={m.label} className={styles.metricCard}>
+                    <div className={`${styles.metricVal} mono-num`}>{m.value}</div>
+                    <div className={styles.metricLabel}>{m.label}</div>
+                    {m.context && (
+                      <div className={styles.metricCtx}>{m.context}</div>
+                    )}
                   </div>
-                </div>
-              )}
+                ))}
+              </div>
 
-              {project.specDetails?.highlights && project.specDetails.highlights.length > 0 && (
-                <div className={styles.section}>
-                  <div className={styles.sectionLabel}>Highlights</div>
-                  <ul className={styles.highlightsList}>
-                    {project.specDetails.highlights.map((highlight, idx) => (
-                      <li key={idx}>&mdash; {highlight}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              {/* Overview & Problem */}
+              <div className={styles.block}>
+                <div className={styles.blockLabel}>SYSTEM OVERVIEW</div>
+                <p className={styles.prose}>{project.fullDesc}</p>
+              </div>
 
-              {project.specDetails?.metrics && (
-                <div className={styles.section}>
-                  <div className={styles.sectionLabel}>Impact</div>
-                  <div className={styles.metricsValue}>
-                    {project.specDetails.metrics}
-                  </div>
-                </div>
-              )}
+              <div className={styles.problemBox}>
+                <div className={styles.blockLabel}>WHY IT EXISTS</div>
+                <p className={styles.prose}>{project.problemSolved}</p>
+              </div>
 
-              <div className={styles.techSection}>
-                <div className={styles.techList}>
-                  {project.tech.join(", ")}
+              {/* Architecture Pipeline */}
+              <div className={styles.block}>
+                <div className={styles.blockLabel}>
+                  <Layers size={13} /> EXECUTION PIPELINE
+                </div>
+                <div className={styles.pipeline}>
+                  {project.pipeline.map((stage) => (
+                    <div key={stage.name} className={styles.stageRow}>
+                      <div className={styles.stageName}>{stage.name}</div>
+                      <div className={styles.stageDetail}>{stage.detail}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className={styles.archNote}>
+                  <Cpu size={14} />
+                  <span>{project.architectureSummary}</span>
                 </div>
               </div>
 
-              <div className={styles.footerLinks}>
-                <a href={project.githubUrl} target="_blank" rel="noreferrer" className={styles.link}>
-                  <GithubIcon /> View source &rarr;
-                </a>
-                {project.demoUrl && (
-                  <a href={project.demoUrl} target="_blank" rel="noreferrer" className={styles.link}>
-                    Live demo &rarr;
-                  </a>
-                )}
+              {/* Engineering Highlights */}
+              <div className={styles.block}>
+                <div className={styles.blockLabel}>KEY VERIFIED HIGHLIGHTS</div>
+                <ul className={styles.highlights}>
+                  {project.highlights.map((item, idx) => (
+                    <li key={idx}>
+                      <CheckCircle2 size={14} className={styles.checkIcon} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Tech Stack */}
+              <div className={styles.block}>
+                <div className={styles.blockLabel}>TECHNOLOGY STACK</div>
+                <div className={styles.techWrap}>
+                  {project.tech.map((t) => (
+                    <span key={t} className={styles.techChip}>
+                      {t}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
-          </motion.div>
+
+            <div className={styles.footer}>
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.sourceBtn}
+              >
+                <GitHubMark size={16} />
+                View Repository
+              </a>
+              {project.demoUrl && (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.demoBtn}
+                >
+                  Open Live App
+                  <ExternalLink size={15} />
+                </a>
+              )}
+            </div>
+          </motion.aside>
         </>
       )}
     </AnimatePresence>

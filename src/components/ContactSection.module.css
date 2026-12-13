@@ -1,96 +1,148 @@
-.contactSection {
-  padding-bottom: 3rem;
-}
-
-.content {
-  margin-top: 2rem;
-}
-
-.heading {
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  color: var(--text);
-  margin: 0 0 1rem 0;
-}
-
-.subtitle {
-  font-size: 1rem;
-  color: var(--text-secondary);
-  max-width: 480px;
-  margin: 0 0 2.5rem 0;
-  line-height: 1.5;
-}
-
-.emailContainer {
+.card {
+  position: relative;
+  padding: clamp(2rem, 5vw, 3.75rem);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-strong);
+  background:
+    radial-gradient(circle at 90% 10%, rgba(226, 255, 59, 0.12), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(56, 189, 248, 0.08), transparent 45%),
+    #0b0e14;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
+  gap: 1.5rem;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.email {
-  font-family: var(--font-mono);
-  font-size: 1.1rem;
-  color: var(--accent);
-  text-decoration: none;
-  transition: color 0.2s ease;
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
-.email:hover {
-  text-decoration: underline;
-}
-
-.copyBtn {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 0.75rem;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.copyBtn:hover {
-  color: var(--text-secondary);
-}
-
-.socialContainer {
-  margin-bottom: 2rem;
-}
-
-.socialLink {
+.availPill {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: color 0.2s ease;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--emerald);
+  background: var(--emerald-dim);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
 }
 
-.socialLink:hover {
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 10px var(--emerald);
+}
+
+.headline {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(2.2rem, 5vw, 3.85rem);
+  font-weight: 800;
+  line-height: 1.03;
+  letter-spacing: -0.04em;
   color: var(--text);
 }
 
-.githubIcon {
-  color: inherit;
+.headline span {
+  color: var(--accent);
 }
 
-.arrowIcon {
-  opacity: 0.7;
+.desc {
+  max-width: 560px;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.emailCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.4rem;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #060709;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.emailCta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(226, 255, 59, 0.28);
+}
+
+.copyBtn,
+.ghLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copyBtn:hover,
+.ghLink:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-subtle);
 }
 
 .footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
   border-top: 1px solid var(--border);
-  padding-top: 2rem;
-  margin-top: 4rem;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
 }
 
-.footer p {
-  font-size: 0.8rem;
-  color: var(--text-tertiary);
-  margin: 0;
+.footerLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.footerLeft strong {
+  font-family: var(--font-mono);
+  color: var(--text);
+  letter-spacing: 0.06em;
+}
+
+.footerRight {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.72rem;
 }

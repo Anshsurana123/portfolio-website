@@ -1,87 +1,361 @@
 .hero {
-  width: 100%;
-  padding: 10rem 2rem 6rem;
-  display: flex;
-  justify-content: center;
+  padding: 6.5rem 2rem 4rem;
+  position: relative;
 }
 
-.container {
-  width: 100%;
-  max-width: 1080px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+.inner {
+  max-width: 1220px;
+  margin: 0 auto;
 }
 
-.greeting {
-  font-family: var(--font-mono);
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  margin-bottom: 1.5rem;
-}
-
-.headline {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 1.05;
-  letter-spacing: -2px;
-  color: var(--text);
-  margin-bottom: 2rem;
-}
-
-.accent {
-  color: var(--accent);
-}
-
-.description {
-  max-width: 520px;
-  font-size: 1.05rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  margin-bottom: 3rem;
-}
-
-.actions {
-  display: flex;
-  gap: 1rem;
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 3rem;
   align-items: center;
 }
 
-.primaryBtn {
-  background-color: var(--accent);
-  color: white;
+.copyCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   font-weight: 600;
-  padding: 0.7rem 1.5rem;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  text-decoration: none;
-  transition: background-color 0.2s ease;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-accent);
+  padding: 0.36rem 0.8rem;
+  border-radius: 999px;
 }
 
-.primaryBtn:hover {
-  background-color: #797bf2;
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse 2.2s infinite ease-in-out;
 }
 
-.secondaryBtn {
-  background-color: transparent;
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+.clockPill {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  padding: 0.35rem 0.7rem;
   border: 1px solid var(--border);
-  color: var(--text-secondary);
-  font-weight: 600;
-  padding: 0.7rem 1.5rem;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  text-decoration: none;
-  transition: all 0.2s ease;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.02);
 }
 
-.secondaryBtn:hover {
-  border-color: var(--text-tertiary);
+.headline {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(2.45rem, 4.35vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
   color: var(--text);
 }
 
-@media (max-width: 767px) {
+.accentWord {
+  color: var(--accent);
+  position: relative;
+  display: inline-block;
+}
+
+.lead {
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 560px;
+}
+
+.lead strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lead code {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--cyan);
+  background: var(--cyan-dim);
+  padding: 0.12rem 0.4rem;
+  border-radius: 5px;
+}
+
+.inlineLang {
+  color: var(--text);
+  font-weight: 500;
+  border-bottom: 1px dashed rgba(226, 255, 59, 0.45);
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.primaryCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.45rem;
+  background: var(--accent);
+  color: #060709;
+  font-weight: 700;
+  font-size: 0.92rem;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.primaryCta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(226, 255, 59, 0.25);
+}
+
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.3rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.secondaryCta:hover {
+  border-color: var(--cyan);
+  background: var(--cyan-dim);
+  transform: translateY(-2px);
+}
+
+.ghostCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.85rem 1rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ghostCta:hover {
+  border-color: var(--border-accent);
+  color: var(--accent);
+}
+
+.quickProof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.sep {
+  color: rgba(255, 255, 255, 0.18);
+}
+
+.inlineGithub {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.inlineGithub:hover {
+  color: var(--accent);
+}
+
+/* Interactive Topology Card */
+.visualCol {
+  width: 100%;
+}
+
+.topologyCard {
+  background: linear-gradient(180deg, rgba(18, 22, 31, 0.9) 0%, rgba(11, 13, 18, 0.96) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 28px 70px rgba(0, 0, 0, 0.55);
+}
+
+.topologyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.topologyTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.livePulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 10px var(--emerald);
+}
+
+.topologyTitle {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.topologyHint {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.canvasWrap {
+  position: relative;
+  width: 100%;
+  height: 390px;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.topologyFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1.1rem;
+  border-top: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.28);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.topoMeta strong {
+  color: var(--text);
+}
+
+/* Metrics Strip */
+.metricsStrip {
+  margin-top: 3.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.metricTile {
+  background: var(--bg-elevated);
+  padding: 1.45rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  transition: background-color 0.2s ease;
+}
+
+.metricTile:hover {
+  background: var(--bg-card);
+}
+
+.metricValue {
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.metricLabel {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 0.2rem;
+}
+
+.metricSub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+  .canvasWrap {
+    height: 340px;
+  }
+  .metricsStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
   .hero {
-    padding-top: 7rem;
+    padding: 6.25rem 1.25rem 3.5rem;
+  }
+  .metricsStrip {
+    grid-template-columns: 1fr;
+  }
+  .topologyHint {
+    display: none;
   }
 }

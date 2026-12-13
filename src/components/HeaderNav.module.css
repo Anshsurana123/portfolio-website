@@ -3,144 +3,210 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 100;
-  transition: all 0.2s ease;
-  background: transparent;
+  z-index: 60;
+  transition: background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
   border-bottom: 1px solid transparent;
 }
 
 .scrolled {
-  background-color: var(--bg);
+  background: rgba(6, 7, 9, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border-bottom-color: var(--border);
 }
 
-.container {
+.progressBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0.95rem 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
+  gap: 1.5rem;
 }
 
-.logoContainer {
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brandDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+.brandName {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+}
+
+.brandTag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.nav {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.28rem 0.4rem;
 }
 
-.logoMark {
+.navLink {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.navLink:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.actions {
   display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.cmdBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 0.4rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.cmdBtn:hover {
+  border-color: var(--border-accent);
+  color: var(--text);
+  background: var(--accent-subtle);
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.08rem 0.32rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent);
+}
+
+.ghBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #060709;
+  background: var(--accent);
+  padding: 0.44rem 0.9rem;
+  border-radius: 8px;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.ghBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 22px rgba(226, 255, 59, 0.32);
+}
+
+.mobileToggle {
+  display: none;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--border);
-  background-color: var(--bg-raised);
-  border-radius: 6px;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  color: var(--text);
-}
-
-.logoText {
-  color: var(--text);
-  font-size: 1rem;
-  font-weight: 400;
-}
-
-.desktopNav {
-  display: flex;
-  gap: 2rem;
-  align-items: center;
-}
-
-.link {
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.link:hover {
-  color: var(--text);
-}
-
-.hamburger {
-  display: none;
-  flex-direction: column;
-  justify-content: space-around;
-  width: 24px;
-  height: 20px;
-  background: transparent;
-  border: none;
   cursor: pointer;
-  padding: 0;
 }
 
-.hamburgerLine {
-  width: 24px;
-  height: 2px;
-  background-color: var(--text);
-  border-radius: 2px;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.hamburgerLineOpen1 {
-  transform: translateY(9px) rotate(45deg);
-}
-
-.hamburgerLineOpen2 {
-  opacity: 0;
-}
-
-.hamburgerLineOpen3 {
-  transform: translateY(-9px) rotate(-45deg);
-}
-
-.mobileNav {
+.mobileMenu {
   display: none;
   flex-direction: column;
-  background-color: var(--bg);
+  gap: 0.4rem;
+  padding: 1rem 1.25rem 1.25rem;
+  background: rgba(6, 7, 9, 0.96);
   border-bottom: 1px solid var(--border);
-  padding: 1rem 2rem;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
 }
 
 .mobileLink {
-  padding: 1rem 0;
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  text-decoration: none;
-  transition: color 0.2s ease;
-  border-bottom: 1px solid var(--border);
-}
-
-.mobileLink:last-child {
-  border-bottom: none;
-}
-
-.mobileLink:hover {
   color: var(--text);
+  text-decoration: none;
+  font-size: 0.95rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
 }
 
-@media (max-width: 767px) {
-  .desktopNav {
+.mobileCmd {
+  margin-top: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .inner {
+    padding: 0.85rem 1.25rem;
+  }
+  .nav,
+  .cmdBtn {
     display: none;
   }
-  
-  .hamburger {
-    display: flex;
+  .mobileToggle {
+    display: inline-flex;
   }
-
-  .mobileNav {
+  .mobileMenu {
     display: flex;
-  }
-
-  .container {
-    padding: 1rem;
   }
 }

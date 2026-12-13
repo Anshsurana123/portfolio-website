@@ -1,70 +1,81 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Copy, Check, Mail } from "lucide-react";
+import GitHubMark from "./GitHubMark";
 import styles from "./ContactSection.module.css";
 
 export default function ContactSection() {
   const [copied, setCopied] = useState(false);
   const email = "anshsuran01@gmail.com";
 
-  const handleCopy = async () => {
+  const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error("Failed to copy email", err);
+    } catch {
+      // ignore
     }
   };
 
   return (
-    <section className={`section ${styles.contactSection}`}>
-      <div className="section-label">// contact</div>
-      
-      <div className={styles.content}>
-        <h2 className={styles.heading}>Let's talk.</h2>
-        <p className={styles.subtitle}>
-          Have a project in mind or want to collaborate? Drop me a line.
-        </p>
-
-        <div className={styles.emailContainer}>
-          <a href={`mailto:${email}`} className={styles.email}>
-            {email}
-          </a>
-          <button onClick={handleCopy} className={styles.copyBtn}>
-            {copied ? "copied ✓" : "copy"}
-          </button>
+    <section id="contact" className="section">
+      <div className={styles.card}>
+        <div className={styles.topRow}>
+          <span className="section-eyebrow">Open For Collaboration</span>
+          <span className={styles.availPill}>
+            <span className={styles.dot} />
+            RESPONSE TIME &lt; 24H · INDIA (IST)
+          </span>
         </div>
 
-        <div className={styles.socialContainer}>
-          <a 
-            href="https://github.com/Anshsurana123" 
-            target="_blank" 
+        <h2 className={styles.headline}>
+          Building something ambitious?
+          <br />
+          <span>Let&apos;s ship it.</span>
+        </h2>
+
+        <p className={styles.desc}>
+          Always down to collaborate on AI agent infrastructure, low-level Rust/Go
+          systems, Web3 security, edge voice models, or hackathon moonshots.
+        </p>
+
+        <div className={styles.actions}>
+          <a href={`mailto:${email}`} className={styles.emailCta}>
+            <Mail size={16} />
+            <span>{email}</span>
+            <ArrowUpRight size={15} />
+          </a>
+
+          <button type="button" onClick={copyEmail} className={styles.copyBtn}>
+            {copied ? <Check size={15} /> : <Copy size={15} />}
+            <span>{copied ? "Copied to clipboard" : "Copy Email"}</span>
+          </button>
+
+          <a
+            href="https://github.com/Anshsurana123"
+            target="_blank"
             rel="noopener noreferrer"
-            className={styles.socialLink}
+            className={styles.ghLink}
           >
-            <svg 
-              viewBox="0 0 24 24" 
-              width="18" 
-              height="18" 
-              stroke="currentColor" 
-              strokeWidth="2" 
-              fill="none" 
-              strokeLinecap="round" 
-              strokeLinejoin="round" 
-              className={styles.githubIcon}
-            >
-              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-            </svg>
-            github.com/Anshsurana123
-            <ArrowUpRight size={14} className={styles.arrowIcon} />
+            <GitHubMark size={16} />
+            <span>github.com/Anshsurana123</span>
+            <ArrowUpRight size={14} />
           </a>
         </div>
       </div>
 
       <footer className={styles.footer}>
-        <p>© {new Date().getFullYear()} Ansh Surana</p>
+        <div className={styles.footerLeft}>
+          <strong>ANSH SURANA</strong>
+          <span>·</span>
+          <span>&quot;An idea is nothing until you ship it.&quot;</span>
+        </div>
+        <div className={`${styles.footerRight} mono-num`}>
+          <span>NEXT.JS 16 · REACT 19 · FRAMER MOTION</span>
+          <span>© {new Date().getFullYear()}</span>
+        </div>
       </footer>
     </section>
   );

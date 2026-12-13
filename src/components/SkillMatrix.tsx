@@ -1,80 +1,112 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState, useMemo } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { PROJECTS, SKILL_GROUPS, ProjectData } from "@/data/projects";
 import styles from "./SkillMatrix.module.css";
 
-const SKILLS = [
-  {
-    category: "Languages",
-    items: [
-      { name: "Rust", hint: "Search Engine, KV Store" },
-      { name: "Go", hint: "CLI Tools, Services" },
-      { name: "Python", hint: "AI/ML, Backends" },
-      { name: "TypeScript", hint: "Web Frontends, Server" },
-      { name: "Kotlin", hint: "Android Development" },
-      { name: "SQL", hint: "Database Queries" },
-    ],
-  },
-  {
-    category: "AI & Systems",
-    items: [
-      { name: "HNSW Indexing", hint: "Vector Search Engine" },
-      { name: "SAM 3", hint: "Computer Vision" },
-      { name: "ONNX Runtime", hint: "Model Inference" },
-      { name: "BM25F", hint: "Text Retrieval" },
-      { name: "BGE Embeddings", hint: "Semantic Search" },
-      { name: "Product Quantization", hint: "Vector Compression" },
-    ],
-  },
-  {
-    category: "Web & APIs",
-    items: [
-      { name: "Next.js", hint: "Full-stack React" },
-      { name: "React", hint: "UI Components" },
-      { name: "FastAPI", hint: "Python Microservices" },
-      { name: "PostgreSQL", hint: "Relational Data" },
-      { name: "Supabase", hint: "BaaS & Auth" },
-      { name: "WebSockets", hint: "Real-time sync" },
-    ],
-  },
-  {
-    category: "Infrastructure",
-    items: [
-      { name: "Docker", hint: "Containerization" },
-      { name: "GitHub Actions", hint: "CI/CD" },
-      { name: "Linux", hint: "Server Administration" },
-      { name: "Git", hint: "Version Control" },
-      { name: "OWASP", hint: "Security Practices" },
-    ],
-  },
-];
+interface SkillMatrixProps {
+  onSelectProject: (project: ProjectData) => void;
+}
 
-export default function SkillMatrix() {
+export default function SkillMatrix({ onSelectProject }: SkillMatrixProps) {
+  const [selectedSkill, setSelectedSkill] = useState<{
+    name: string;
+    detail: string;
+    projectIds: string[];
+  }>(SKILL_GROUPS[0].skills[0]);
+
+  const linkedProjects = useMemo(
+    () =>
+      selectedSkill.projectIds
+        .map((id) => PROJECTS.find((p) => p.id === id))
+        .filter((p): p is ProjectData => Boolean(p)),
+    [selectedSkill]
+  );
+
   return (
-    <section className="section">
-      <div className="section-label">// stack</div>
-      <h2 className="section-title">Technologies I use</h2>
+    <section id="stack" className="section">
+      <div className="section-header">
+        <span className="section-eyebrow">Capability Matrix</span>
+        <h2 className="section-title">Proof over buzzwords.</h2>
+        <p className="section-subtitle">
+          Select any technology below to trace the exact production systems and
+          repositories where it runs.
+        </p>
+      </div>
 
-      <div className={styles.grid}>
-        {SKILLS.map((group, index) => (
-          <motion.div
-            key={group.category}
-            className={styles.category}
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: index * 0.1 }}
-          >
-            <h3 className={styles.categoryTitle}>{group.category}</h3>
-            <div className={styles.tags}>
-              {group.items.map((skill) => (
-                <span key={skill.name} className={styles.tag} title={skill.hint}>
-                  {skill.name}
-                </span>
-              ))}
+      <div className={styles.layout}>
+        {/* Left: Interactive Skill Groups */}
+        <div className={styles.groupsCol}>
+          {SKILL_GROUPS.map((group) => (
+            <div key={group.id} className={styles.groupCard}>
+              <div className={styles.groupTop}>
+                <h3>{group.label}</h3>
+                <span>{group.description}</span>
+              </div>
+
+              <div className={styles.skillGrid}>
+                {group.skills.map((skill) => {
+                  const active = selectedSkill.name === skill.name;
+                  return (
+                    <button
+                      key={skill.name}
+                      type="button"
+                      className={`${styles.skillPill} ${
+                        active ? styles.skillActive : ""
+                      }`}
+                      onMouseEnter={() => setSelectedSkill(skill)}
+                      onClick={() => setSelectedSkill(skill)}
+                    >
+                      <span className={styles.skillName}>{skill.name}</span>
+                      <span className={`${styles.skillCount} mono-num`}>
+                        {skill.projectIds.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </motion.div>
-        ))}
+          ))}
+        </div>
+
+        {/* Right: Sticky Live Cross-Reference Inspector */}
+        <aside className={styles.inspector}>
+          <div className={styles.inspectorHeader}>
+            <span className={styles.inspectorTag}>TRACEABILITY INSPECTOR</span>
+            <h3 className={styles.inspectorTitle}>{selectedSkill.name}</h3>
+            <p className={styles.inspectorDetail}>{selectedSkill.detail}</p>
+          </div>
+
+          <div className={styles.inspectorListLabel}>
+            DEPLOYED IN {linkedProjects.length} REPOSITOR
+            {linkedProjects.length === 1 ? "Y" : "IES"}
+          </div>
+
+          <div className={styles.linkedList}>
+            {linkedProjects.map((proj) => (
+              <button
+                key={proj.id}
+                type="button"
+                className={styles.linkedCard}
+                onClick={() => onSelectProject(proj)}
+              >
+                <div className={styles.linkedTop}>
+                  <span
+                    className={styles.dot}
+                    style={{ background: proj.langColor }}
+                  />
+                  <strong>{proj.title}</strong>
+                  <ArrowUpRight size={14} className={styles.linkedArrow} />
+                </div>
+                <p>{proj.tagline}</p>
+                <div className={`${styles.linkedMetric} mono-num`}>
+                  {proj.metrics[0].value} · {proj.metrics[0].label}
+                </div>
+              </button>
+            ))}
+          </div>
+        </aside>
       </div>
     </section>
   );

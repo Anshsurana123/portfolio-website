@@ -1,123 +1,625 @@
-.header {
-  margin-bottom: 3rem;
+.tierLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
 }
 
-.filters {
+.tierLabel svg {
+  color: var(--accent);
+}
+
+/* Flagship Bento Grid */
+.bentoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+  margin-bottom: 4.5rem;
+}
+
+.bentoCard {
+  position: relative;
   display: flex;
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
-}
-
-.filterBtn {
-  background: none;
-  border: none;
-  padding: 0;
-  padding-bottom: 0.5rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-tertiary);
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 1.65rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(16, 20, 29, 0.9) 0%, rgba(11, 13, 19, 0.96) 100%);
   cursor: pointer;
-  transition: color 0.2s ease, border-bottom 0.2s ease;
-  border-bottom: 2px solid transparent;
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-.filterBtn:hover {
+.bentoCard::before,
+.archiveCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(226, 255, 59, 0.08),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.bentoCard:hover::before,
+.archiveCard:hover::before {
+  opacity: 1;
+}
+
+.bentoCard:hover {
+  border-color: var(--border-accent);
+  transform: translateY(-3px);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+}
+
+.cardTopMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.langPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   color: var(--text-secondary);
 }
 
-.filterBtnActive {
-  color: var(--text);
-  border-bottom: 2px solid var(--accent);
+.langDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
+.topRightBadges {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
 
-@media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.badge {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-accent);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
 }
 
-.card {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-left: 2px solid transparent;
-  border-radius: 12px;
-  padding: 1.75rem;
-  cursor: pointer;
+.indexNum {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.bentoHead {
   display: flex;
   flex-direction: column;
-  transition: background-color 0.2s ease, border-color 0.2s ease, border-left 0.2s ease;
+  gap: 0.2rem;
 }
 
-.card:hover {
-  background: var(--bg-raised-hover);
-  border-color: var(--border-hover);
-  border-left: 2px solid var(--accent);
+.bentoTitle {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text);
 }
 
-.cardTop {
+.bentoSubtitle {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--cyan);
+}
+
+.bentoDesc {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Embedded Mini-Visualizations */
+.visBox {
+  background: rgba(5, 7, 10, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.visCaption {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
-}
-
-.cardNumber {
+  gap: 0.5rem;
   font-family: var(--font-mono);
-  color: var(--text-tertiary);
-  font-size: 0.75rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
 }
 
-.cardCategory {
-  text-transform: uppercase;
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  color: var(--text-tertiary);
+.barChart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
 }
 
-.cardTitle {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 0.5rem;
+.barRow {
+  display: grid;
+  grid-template-columns: 136px 1fr 58px;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
 }
 
-.cardDesc {
-  font-size: 0.875rem;
+.barLabel {
   color: var(--text-secondary);
-  line-height: 1.6;
-  margin-bottom: 1.5rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barTrack {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
 
-.cardBottom {
-  margin-top: auto;
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.barVal {
+  text-align: right;
+  color: var(--text);
+}
+
+.curveSvg {
+  width: 100%;
+  height: 82px;
+  display: block;
+}
+
+.stageRibbon {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.ribbonNode {
+  padding: 0.55rem 0.5rem;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(56, 189, 248, 0.06);
   display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ribbonNode span {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--text-muted);
+}
+
+.ribbonNode strong {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text);
+}
+
+.veinRibbon {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-end;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.35rem 0;
 }
 
-.techStack {
-  font-size: 0.8rem;
-  color: var(--text-tertiary);
+.vNodeOk,
+.vNodeWarn,
+.vNodeBlock {
+  padding: 0.32rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid;
 }
 
-.arrow {
-  color: var(--text-tertiary);
-  font-size: 1.1rem;
-  transition: transform 0.2s ease;
+.vNodeOk {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
 }
 
-.card:hover .arrow {
-  transform: translateX(4px);
+.vNodeWarn {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.1);
+  color: #fcd34d;
+}
+
+.vNodeBlock {
+  border-color: rgba(255, 90, 54, 0.55);
+  background: rgba(255, 90, 54, 0.14);
+  color: #ff9c85;
+}
+
+.vArrow {
+  color: var(--text-muted);
+}
+
+/* Bento Metrics */
+.bentoMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.bentoMetricItem {
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.bentoMetricVal {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.bentoMetricLabel {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-muted);
+}
+
+.cardFooter {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.techTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.techTag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-secondary);
+  padding: 0.2rem 0.48rem;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.liveLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--emerald);
+  text-decoration: none;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  background: var(--emerald-dim);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.inspectLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
   color: var(--accent);
+}
+
+/* Archive Controls */
+.archiveHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.searchWrap {
+  position: relative;
+  width: 310px;
+  max-width: 100%;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 0.58rem 0.9rem 0.58rem 2.3rem;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.searchInput:focus {
+  border-color: var(--accent);
+}
+
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.filterBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.filterBtn:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.filterActive {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #060709;
+  font-weight: 600;
+}
+
+.filterCount {
+  font-size: 0.7rem;
+  opacity: 0.75;
+}
+
+/* Complete Archive 3-Col Grid */
+.archiveGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.archiveCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.3rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.archiveCard:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-card);
+  transform: translateY(-2px);
+}
+
+.archiveTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.archiveLinks {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.liveDotBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 700;
+  color: var(--emerald);
+  background: var(--emerald-dim);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.greenDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--emerald);
+}
+
+.iconLink {
+  color: var(--text-muted);
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 5px;
+  transition: color 0.18s ease;
+}
+
+.iconLink:hover {
+  color: var(--text);
+}
+
+.archiveTitle {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.archiveTagline {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.archiveMetricBar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding-top: 0.4rem;
+}
+
+.archiveMetric {
+  padding: 0.45rem 0.6rem;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.archiveMetric strong {
+  font-size: 0.84rem;
+  color: var(--accent);
+}
+
+.archiveMetric span {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+.archiveBottom {
+  margin-top: 0.25rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.archiveStack {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.archiveArrow {
+  color: var(--text-secondary);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.archiveCard:hover .archiveArrow {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+.emptyState {
+  text-align: center;
+  padding: 3rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.emptyState button {
+  margin-left: 0.5rem;
+  color: var(--accent);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+@media (max-width: 1024px) {
+  .bentoGrid {
+    grid-template-columns: 1fr;
+  }
+  .archiveGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .archiveGrid {
+    grid-template-columns: 1fr;
+  }
+  .bentoMetrics {
+    grid-template-columns: 1fr;
+  }
+  .stageRibbon {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
